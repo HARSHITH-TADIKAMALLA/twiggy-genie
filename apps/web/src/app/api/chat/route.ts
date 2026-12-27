@@ -34,6 +34,7 @@ export async function POST(req: Request) {
       messages,
       tools: mcp.tools,
       maxSteps: 8,
+      maxRetries: 0,
       onFinish: async () => {
         if (mcp) {
           await mcp.close().catch(() => undefined);
@@ -42,7 +43,10 @@ export async function POST(req: Request) {
       },
     });
 
-    return result.toDataStreamResponse();
+    return result.toDataStreamResponse({
+      getErrorMessage: (err) => 
+        err instanceof Error ? err.message : 'Chat stream failed',
+    });
   } catch (err) {
     if (mcp) {
       await mcp.close().catch(() => undefined);
